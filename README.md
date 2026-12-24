@@ -5,6 +5,8 @@ Policy-check every tool call Muse Code makes, before it runs, against your
 ask / deny per call, output scanning after the call, one receipt line per
 session, every decision in your activity log with the reason attached.
 
+**Beta:** Muse requires the experimental flag for plugin management. The hook contract has been tested with Muse’s hook runner, but [not yet against a live model run](#status-beta).
+
 ## Install
 
 This package **is** a Muse native plugin bundle (`.muse-plugin/plugin.json`
@@ -16,11 +18,13 @@ MUSE_EXPERIMENTAL_PLUGINS=1 muse plugins install "$(npm root -g)/@agenticcontrol
 MUSE_EXPERIMENTAL_PLUGINS=1 muse plugins approve acp
 ```
 
-Sign in once to get a credential:
+**Connect a workspace.** Plugin approval is separate from ACP sign-in. The [ACP installer](https://agenticcontrolplane.com/install-explained) writes the workspace key to `~/.acp/credentials`. If you are starting from scratch, you can use the installer to handle both plugin setup and sign-in instead of the manual steps above:
 
-- a key in `~/.acp/credentials` (written by the
-  [installer](https://agenticcontrolplane.com/install-explained), one
-  command, free up to 5 agents).
+```bash
+curl -sf https://agenticcontrolplane.com/install.sh | bash -s -- --only=muse
+```
+
+**Verify it:** In a new session, ask Muse to read a non-sensitive project file. Look for a matching decision in [Activity → Calls](https://cloud.agenticcontrolplane.com/activity). An offline `echo` session won’t exercise the hook.
 
 Muse Code runs hooks with a **cleared environment**, so `ACP_BEARER_TOKEN`
 does not reach them in live sessions. The file is the real path. Optional
